@@ -1,0 +1,10 @@
+f0_   
+0.9112
+
+f0_   
+0.9103
+
+champion_roc_auc  candidate_roc_auc
+          0.9112             0.9103
+
+SCRIPT: every statement passed
