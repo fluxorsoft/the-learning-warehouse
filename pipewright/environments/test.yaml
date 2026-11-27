@@ -1,0 +1,7 @@
+# The test environment. In a real platform the manifest is published by the platform team's Terraform
+# (pipewright-starter) to Cloud Storage; this sample stands in for it so the use case can be validated anywhere.
+apiVersion: pipewright/v1
+kind: Environment
+metadata: { name: test }
+spec:
+  manifest: manifest.sample.json
