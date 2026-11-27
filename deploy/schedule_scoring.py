@@ -1,4 +1,4 @@
-"""Schedules the weekly scoring (labs/ch14/score.sql) as a BigQuery scheduled query in the prod project, running as a
+"""Schedules the weekly scoring (labs/ch18/score.sql) as a BigQuery scheduled query in the prod project, running as a
 service account that can do only this job.
 
     python deploy/schedule_scoring.py --prod-project <prod> --features-project <project with gift_gold> [--run-now]

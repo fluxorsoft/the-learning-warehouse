@@ -49,30 +49,30 @@ The data is invented: no record describes a real person or business. Code: Apach
 |---|---|---|
 | 1 | Machine learning without leaving SQL | `labs/ch01/` |
 | 2, 3 | Machine learning from zero; Governance | reading only |
-| 4 | Projects, datasets and who can see what | `labs/ch02/`, `terraform/` or `deploy/` |
+| 4 | Projects, datasets and who can see what | `labs/ch04/`, `terraform/` or `deploy/` |
 | 5, 6 | Networks and security; Data and data quality | reading only |
 | 7 | How data arrives in BigQuery | `data/` |
 | 8 | Bronze, silver and gold with Dataform | `dataform/`, `deploy/deploy_dataform.py` |
 | 9 | The same pipeline with dbt | `dbt/` |
-| 10 | Data contracts: checks that stop bad data | `labs/ch06/`, `dataform/`, `dbt/` |
-| 11 | Features without leakage | `labs/ch07/` |
-| 12 | Lapse risk with boosted trees | `labs/ch08/` |
-| 13 | Customer segments with k-means | `labs/ch09/` |
-| 14 | Demand forecasts with ARIMA_PLUS | `labs/ch10/` |
-| 15 | Evaluation gates in SQL | `labs/ch11/` |
-| 16 | Explaining predictions | `labs/ch12/` |
-| 17 | Versions, the Model Registry and promotion | `labs/ch13/`, `deploy/promote_model.py` |
-| 18 | Weekly batch scoring | `labs/ch14/`, `deploy/schedule_scoring.py` or Terraform |
+| 10 | Data contracts: checks that stop bad data | `labs/ch10/`, `dataform/`, `dbt/` |
+| 11 | Features without leakage | `labs/ch11/` |
+| 12 | Lapse risk with boosted trees | `labs/ch12/` |
+| 13 | Customer segments with k-means | `labs/ch13/` |
+| 14 | Demand forecasts with ARIMA_PLUS | `labs/ch14/` |
+| 15 | Evaluation gates in SQL | `labs/ch15/` |
+| 16 | Explaining predictions | `labs/ch16/` |
+| 17 | Versions, the Model Registry and promotion | `labs/ch17/`, `deploy/promote_model.py` |
+| 18 | Weekly batch scoring | `labs/ch18/`, `deploy/schedule_scoring.py` or Terraform |
 | 19 | Serving layers: from the warehouse to an app | reading only |
-| 20 | Monitoring drift with SQL | `labs/ch15/` |
-| 21 | Retraining with a human in the loop | `labs/ch16/` |
+| 20 | Monitoring drift with SQL | `labs/ch20/` |
+| 21 | Retraining with a human in the loop | `labs/ch21/` |
 | 22 | CI/CD for SQL in GitHub | `.github/workflows/`, [docs/github-actions.md](docs/github-actions.md) |
 | 23 | Lineage, cost and security | a query in the chapter |
 | 24 | End to end | all of the above |
 | 25 | Where a platform helps: Pipewright | `pipewright/` |
 
-The `labs/` folders keep the numbering of the book's first edition, so a folder's number is not always its
-chapter's. The table above, and [labs/README.md](labs/README.md), give the right pairs.
+Each `labs/chNN/` folder is named after its chapter: `labs/ch12/` is Chapter 12. [labs/README.md](labs/README.md) gives
+the run order.
 
 ## Before you start
 
@@ -355,21 +355,21 @@ It writes `gift_dbt_silver` and `gift_dbt_gold`, and runs the tests. Under a min
 can be pasted into the BigQuery console, or run from a terminal:
 
 ```bash
-python tools/run_sql.py labs/ch08/train.sql --project TEST
+python tools/run_sql.py labs/ch12/train.sql --project TEST
 ```
 
 The usual path through the book:
 
-1. **Chapters 1 to 6.** Read; run `labs/ch01/` once bronze is loaded and `labs/ch02/` (replace you@example.com with
+1. **Chapters 1 to 6.** Read; run `labs/ch01/` once bronze is loaded and `labs/ch04/` (replace you@example.com with
    your own sign-in).
 2. **Chapters 7 to 10.** Load the data, build silver and gold with Dataform and dbt, then break a contract on purpose
-   (`labs/ch06/`) and watch both stop.
+   (`labs/ch10/`) and watch both stop.
 3. **Chapters 11 to 16.** Build the training table, train, segment, forecast, gate and explain, all in test
-   (`labs/ch07/` to `labs/ch12/`). Training the main model takes about 16 minutes.
+   (`labs/ch11/` to `labs/ch16/`). Training the main model takes about 16 minutes.
 4. **Chapter 17.** Promote the model to prod with `deploy/promote_model.py`: the gate, the copy, the record.
-5. **Chapter 18.** Score this week's customers (`labs/ch14/`), then schedule it: set `enable_weekly_scoring = true`
+5. **Chapter 18.** Score this week's customers (`labs/ch18/`), then schedule it: set `enable_weekly_scoring = true`
    and `terraform apply` (option A) or run `deploy/schedule_scoring.py --run-now` (option B).
-6. **Chapters 20 and 21.** Drift, performance and retraining (`labs/ch15/`, `labs/ch16/`).
+6. **Chapters 20 and 21.** Drift, performance and retraining (`labs/ch20/`, `labs/ch21/`).
 7. **Chapter 22.** CI/CD: see the next section.
 
 Files ending in `.out.txt` are what the book saw, so you can compare.
@@ -438,7 +438,7 @@ Habits that keep the bill to pennies:
 
 - **Leave the schedules off** until a chapter needs them, and turn them off again after it
   (`enable_dataform_schedules = false`, `enable_weekly_scoring = false`, `terraform apply`).
-- **Train once per chapter.** Re-running `labs/ch08/train.sql` is the most expensive thing you can do by accident.
+- **Train once per chapter.** Re-running `labs/ch12/train.sql` is the most expensive thing you can do by accident.
 - **Try with fewer customers first:** `python data/generate.py --customers 1000`.
 - **Set a budget alert** on both projects (Billing, Budgets and alerts), so a mistake is noticed in hours.
 - **Tear it down** when you finish the book.
