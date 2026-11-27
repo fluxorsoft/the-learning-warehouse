@@ -1,0 +1,3 @@
+candidate pw-ebook.gift_ml.lapse_risk_weak: ROC AUC 0.776
+prod model pw-ebook-prod.gift_ml.lapse_risk: ROC AUC 0.911
+REFUSED: worse than the model in prod on the same test weeks

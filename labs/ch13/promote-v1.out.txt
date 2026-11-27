@@ -1,0 +1,4 @@
+candidate pw-ebook.gift_ml.lapse_risk_v1: ROC AUC 0.911
+prod model pw-ebook-prod.gift_ml.lapse_risk: none yet
+PROMOTED: pw-ebook.gift_ml.lapse_risk_v1 -> pw-ebook-prod.gift_ml.lapse_risk, approved by the retention lead
+registry: gift_lapse_risk version 1 is now 'champion'
