@@ -1,0 +1,32 @@
+# The data contract and the features, joined as they were at each snapshot (Chapter 7's point-in-time join).
+data:
+  contract:
+    columns:
+      - { name: customer_id,           type: string,  required: true }
+      - { name: snapshot_date,         type: date,    required: true }
+      - { name: lapsed,                type: integer, allowed: [0, 1] }
+      - { name: tenure_days,           type: integer, min: 0 }
+      - { name: orders_90d,            type: integer, min: 0 }
+      - { name: spend_90d_gbp,         type: float,   min: 0 }
+      - { name: days_since_last_order, type: integer, min: 0 }
+      - { name: sessions_30d,          type: integer, min: 0 }
+      - { name: days_since_last_visit, type: integer, min: 0 }
+      - { name: tickets_90d,           type: integer, min: 0 }
+    unique: [customer_id, snapshot_date]
+  label: { column: lapsed }
+  split: { strategy: time, time_column: snapshot_date }
+
+  features_from:
+    entity: { columns: [customer_id], time_column: snapshot_date }
+    sources:
+      - table: bq://gift_gold.customer_profile_features
+        features: [tenure_days]
+      - table: bq://gift_gold.order_features
+        features: [orders_90d, spend_90d_gbp, days_since_last_order]
+      - table: bq://gift_gold.engagement_features
+        features: [sessions_30d, days_since_last_visit]
+      - table: bq://gift_gold.support_features
+        features: [tickets_90d]
+
+data_protection:
+  personal_data_columns: [customer_id]   # never a feature

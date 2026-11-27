@@ -1,0 +1,19 @@
+{
+  "apiVersion": "pipewright/v1",
+  "environment": "test",
+  "blueprint": "private-managed@1.0.0",
+  "orchestrator": "vertex",
+  "project": "your-test-project",
+  "region": "europe-west2",
+  "artifact_registry": {
+    "docker": "europe-west2-docker.pkg.dev/your-test-project/ml-images",
+    "kfp": "https://europe-west2-kfp.pkg.dev/your-test-project/ml-pipelines"
+  },
+  "artifacts_bucket": "your-test-project-artifacts",
+  "landing_bucket": "your-test-project-landing",
+  "launcher": {"url": "https://launcher.example", "service_account": "ml-launcher@your-test-project.iam.gserviceaccount.com"},
+  "policies": {},
+  "tenants": {
+    "gift": {"runner_service_account": "ml-runner-gift@your-test-project.iam.gserviceaccount.com", "bigquery_dataset": "gift_ml"}
+  }
+}

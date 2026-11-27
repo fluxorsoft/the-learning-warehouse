@@ -52,7 +52,7 @@ def main(a) -> int:
 
     job = client.copy_table(a.candidate, prod_model, job_config=bigquery.CopyJobConfig(write_disposition="WRITE_TRUNCATE"))
     job.result()
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     record = {"promoted_at": now.isoformat(timespec="seconds"), "candidate": a.candidate, "approved_by": a.approved_by,
               "reason": a.reason, "candidate_roc_auc": round(candidate_auc, 4),
               "replaced_roc_auc": None if champion_auc is None else round(champion_auc, 4)}
