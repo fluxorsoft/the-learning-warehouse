@@ -1,0 +1,74 @@
+11:47:50  Running with dbt=1.12.6
+11:47:51  Registered adapter: bigquery=1.12.1
+11:47:53  Found 12 models, 25 data tests, 4 sources, 564 macros
+11:47:53  
+11:47:53  Concurrency: 4 threads (target='dev')
+11:47:53  
+11:47:55  1 of 37 START sql incremental model gift_dbt_silver.customer_changes ........... [RUN]
+11:47:55  2 of 37 START sql incremental model gift_dbt_silver.orders ..................... [RUN]
+11:47:55  3 of 37 START sql table model gift_dbt_silver.support_tickets .................. [RUN]
+11:47:55  4 of 37 START sql incremental model gift_dbt_silver.web_events ................. [RUN]
+11:47:58  3 of 37 OK created sql table model gift_dbt_silver.support_tickets ............. [CREATE TABLE (20.5k rows, 3.6 MiB processed) in 2.85s]
+11:47:58  5 of 37 START test not_null_support_tickets_ticket_id .......................... [RUN]
+11:47:58  1 of 37 OK created sql incremental model gift_dbt_silver.customer_changes ...... [MERGE (183.0 rows, 1.3 MiB processed) in 2.96s]
+11:47:58  6 of 37 START test unique_support_tickets_ticket_id ............................ [RUN]
+11:47:58  2 of 37 OK created sql incremental model gift_dbt_silver.orders ................ [MERGE (2.0k rows, 7.5 MiB processed) in 3.19s]
+11:47:58  7 of 37 START test not_null_customer_changes_change_id ......................... [RUN]
+11:47:58  4 of 37 OK created sql incremental model gift_dbt_silver.web_events ............ [MERGE (9.3k rows, 332.9 MiB processed) in 3.51s]
+11:47:58  8 of 37 START test not_null_customer_changes_changed_at ........................ [RUN]
+11:47:58  5 of 37 PASS not_null_support_tickets_ticket_id ................................ [PASS in 0.79s]
+11:47:58  9 of 37 START test not_null_customer_changes_customer_id ....................... [RUN]
+11:47:58  6 of 37 PASS unique_support_tickets_ticket_id .................................. [PASS in 0.78s]
+11:47:58  10 of 37 START test unique_customer_changes_change_id .......................... [RUN]
+11:47:59  7 of 37 PASS not_null_customer_changes_change_id ............................... [PASS in 1.09s]
+11:47:59  11 of 37 START test not_null_orders_customer_id ................................ [RUN]
+11:47:59  8 of 37 PASS not_null_customer_changes_changed_at .............................. [PASS in 0.80s]
+11:47:59  12 of 37 START test not_null_orders_event_time ................................. [RUN]
+11:48:00  9 of 37 PASS not_null_customer_changes_customer_id ............................. [PASS in 1.15s]
+11:48:00  13 of 37 START test not_null_orders_order_id ................................... [RUN]
+11:48:00  10 of 37 PASS unique_customer_changes_change_id ................................ [PASS in 1.18s]
+11:48:00  14 of 37 START test unique_combination_orders_order_id__event_type ............. [RUN]
+11:48:00  12 of 37 PASS not_null_orders_event_time ....................................... [PASS in 0.78s]
+11:48:00  15 of 37 START test not_null_web_events_customer_id ............................ [RUN]
+11:48:00  11 of 37 FAIL 1 not_null_orders_customer_id .................................... [FAIL 1 in 1.07s]
+11:48:00  16 of 37 START test not_null_web_events_message_id ............................. [RUN]
+11:48:01  13 of 37 PASS not_null_orders_order_id ......................................... [PASS in 1.13s]
+11:48:01  17 of 37 START test unique_web_events_message_id ............................... [RUN]
+11:48:01  14 of 37 PASS unique_combination_orders_order_id__event_type ................... [PASS in 1.03s]
+11:48:01  18 of 37 START sql table model gift_dbt_silver.customers_history ............... [RUN]
+11:48:01  15 of 37 PASS not_null_web_events_customer_id .................................. [PASS in 1.05s]
+11:48:01  19 of 37 SKIP relation gift_dbt_gold.feature_dates ............................. [SKIP]
+11:48:01  20 of 37 SKIP relation gift_dbt_silver.order_lines ............................. [SKIP]
+11:48:01  21 of 37 SKIP test unique_combination_order_lines_order_id__line_number ........ [SKIP]
+11:48:01  16 of 37 PASS not_null_web_events_message_id ................................... [PASS in 1.04s]
+11:48:02  17 of 37 PASS unique_web_events_message_id ..................................... [PASS in 1.29s]
+11:48:03  18 of 37 OK created sql table model gift_dbt_silver.customers_history .......... [CREATE TABLE (29.1k rows, 2.8 MiB processed) in 2.70s]
+11:48:03  22 of 37 START test not_null_customers_history_customer_id ..................... [RUN]
+11:48:03  23 of 37 START test not_null_customers_history_valid_from ...................... [RUN]
+11:48:04  23 of 37 PASS not_null_customers_history_valid_from ............................ [PASS in 0.73s]
+11:48:04  22 of 37 PASS not_null_customers_history_customer_id ........................... [PASS in 1.05s]
+11:48:04  24 of 37 SKIP relation gift_dbt_gold.customer_profile_features ................. [SKIP]
+11:48:04  25 of 37 SKIP test not_null_customer_profile_features_customer_id .............. [SKIP]
+11:48:04  26 of 37 SKIP test not_null_customer_profile_features_feature_timestamp ........ [SKIP]
+11:48:04  27 of 37 SKIP test unique_combination_customer_profile_features_customer_id__feature_timestamp  [SKIP]
+11:48:04  28 of 37 SKIP relation gift_dbt_gold.engagement_features ....................... [SKIP]
+11:48:04  29 of 37 SKIP relation gift_dbt_gold.lapse_entities ............................ [SKIP]
+11:48:04  30 of 37 SKIP relation gift_dbt_gold.order_features ............................ [SKIP]
+11:48:04  31 of 37 SKIP relation gift_dbt_gold.support_features .......................... [SKIP]
+11:48:04  32 of 37 SKIP test unique_combination_engagement_features_customer_id__feature_timestamp  [SKIP]
+11:48:04  33 of 37 SKIP test accepted_values_lapse_entities_lapsed__False__0__1 .......... [SKIP]
+11:48:04  34 of 37 SKIP test not_null_lapse_entities_lapsed .............................. [SKIP]
+11:48:04  35 of 37 SKIP test unique_combination_lapse_entities_customer_id__snapshot_date  [SKIP]
+11:48:04  36 of 37 SKIP test unique_combination_order_features_customer_id__feature_timestamp  [SKIP]
+11:48:04  37 of 37 SKIP test unique_combination_support_features_customer_id__feature_timestamp  [SKIP]
+11:48:04  
+11:48:04  Finished running 8 incremental models, 3 table models, 25 data tests, 1 view model in 0 hours 0 minutes and 11.94 seconds (11.94s).
+11:48:05  
+11:48:05  Completed with 1 error, 0 partial successes, and 0 warnings:
+11:48:05  
+11:48:05  [ERROR]: in test not_null_orders_customer_id (models\silver\silver.yml)
+11:48:05    Got 1 result, configured to fail if != 0
+11:48:05  
+11:48:05    compiled code at target\compiled\gift_features\models\silver\silver.yml\not_null_orders_customer_id.sql
+11:48:05  
+11:48:05  Done. PASS=19 WARN=0 ERROR=1 SKIP=17 NO-OP=0 REUSED=0 TOTAL=37
