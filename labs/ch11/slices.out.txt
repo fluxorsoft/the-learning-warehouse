@@ -1,0 +1,8 @@
+slice                    roc_auc  recall  rows_ 
+country: elsewhere         0.914   0.732  18,007
+country: United Kingdom    0.911   0.729  72,726
+tier: bronze               0.876   0.772  10,045
+tier: silver               0.861   0.735  16,789
+all                        0.911    0.73  90,733
+tier: gold                  0.92   0.713  63,899
+

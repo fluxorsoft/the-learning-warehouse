@@ -1,0 +1,8 @@
+CREATE_TABLE_AS_SELECT: done
+
+CREATE_MODEL: done
+
+marked_on          roc_auc  accuracy
+leaky test weeks     0.927      0.86
+honest test weeks    0.808     0.753
+

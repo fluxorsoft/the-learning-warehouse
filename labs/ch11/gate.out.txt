@@ -1,0 +1,10 @@
+f0_   
+0.9112
+
+f0_   
+0.7759
+
+champion_roc_auc  challenger_roc_auc
+           0.911               0.776
+
+SCRIPT STOPPED: Gate: the challenger is worse than the champion on the test weeks. It does not ship.

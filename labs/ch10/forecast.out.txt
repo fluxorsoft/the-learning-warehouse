@@ -1,0 +1,10 @@
+CREATE_MODEL: done
+
+category    forecast_units  actual_units  percent_off  mean_daily_percent_error  percent_days_inside_interval
+home_decor          27,893        39,529        -29.4                      28.4                            20
+kitchen             18,836        25,587        -26.4                        26                            27
+stationery          14,369        20,141        -28.7                        29                            20
+seasonal            14,361        20,003        -28.2                      25.3                            33
+garden               9,018        13,362        -32.5                      31.7                            20
+toys                 9,229        13,095        -29.5                      27.2                            23
+

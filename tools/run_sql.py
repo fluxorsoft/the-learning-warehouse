@@ -18,8 +18,29 @@ from google.cloud import bigquery
 
 
 def statements(sql: str):
-    sql = re.sub(r"(?m)^\s*--.*$", "", sql)
-    return [s.strip() for s in sql.split(";") if s.strip()]
+    """Split on semicolons outside quotes and comments."""
+    out, cur, quote, i = [], [], None, 0
+    while i < len(sql):
+        ch = sql[i]
+        if quote:
+            cur.append(ch)
+            if ch == "\\" and i + 1 < len(sql):
+                cur.append(sql[i + 1]); i += 1
+            elif ch == quote:
+                quote = None
+        elif sql.startswith("--", i):
+            j = sql.find(chr(10), i)
+            i = len(sql) if j < 0 else j
+            continue
+        elif ch in "'\"`":
+            quote = ch; cur.append(ch)
+        elif ch == ";":
+            out.append("".join(cur)); cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    out.append("".join(cur))
+    return [s.strip() for s in out if s.strip()]
 
 
 def show(rows, schema, limit=40):
@@ -36,6 +57,27 @@ def show(rows, schema, limit=40):
         print(f"... {len(rows) - limit} more rows")
 
 
+def run_script(client, sql):
+    """A BigQuery script (DECLARE, ASSERT...) must run as one job. Print each SELECT's result, then the outcome."""
+    job = client.query(sql)
+    try:
+        job.result()
+        failed = None
+    except Exception as e:  # an ASSERT that fails ends the script with its message
+        failed = getattr(e, "message", str(e))
+    for child in sorted(client.list_jobs(parent_job=job.job_id), key=lambda j: j.created):
+        if child.statement_type == "SELECT" and child.state == "DONE" and not child.error_result                 and not child.query.lstrip().upper().startswith("DECLARE"):
+            r = child.result()
+            show(list(r), r.schema)
+            print()
+    if failed:
+        m = re.search(r"Query error: (.*?)( at \[\d+:\d+\])", failed)
+        print("SCRIPT STOPPED:", m.group(1) if m else failed.splitlines()[0])
+        return 1
+    print("SCRIPT: every statement passed")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file", nargs="?")
@@ -46,6 +88,8 @@ def main():
     sql = a.query if a.query else Path(a.file).read_text(encoding="utf-8")
     sql = sql.replace("${project}", a.project)
     client = bigquery.Client(project=a.project, location=a.location)
+    if re.search(r"(?im)^\s*(DECLARE|ASSERT|BEGIN)\b", sql):
+        return run_script(client, sql)
     for stmt in statements(sql):
         job = client.query(stmt)
         rows = list(job.result())

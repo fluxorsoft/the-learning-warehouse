@@ -1,0 +1,14 @@
+CREATE_MODEL: done
+
+CREATE_MODEL: done
+
+CREATE_MODEL: done
+
+CREATE_MODEL: done
+
+k  davies_bouldin  mean_sq_distance
+3           1.109             3.751
+4           1.257             3.528
+5           1.175             2.718
+6           1.197             2.297
+

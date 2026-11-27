@@ -1,0 +1,24 @@
+feature                   importance
+sessions_30d                  0.4194
+days_since_last_order         0.2108
+email_opt_in                  0.1136
+orders_90d                    0.0843
+avg_resolution_hours_90d      0.0588
+orders_30d                    0.0529
+tickets_90d                   0.0407
+tenure_days                   0.0367
+days_since_last_ticket        0.0324
+orders_lifetime               0.0278
+
+customer_id  risk   top_reasons                                                          
+C102557      0.908  sessions_30d +0.59 | days_since_last_order +0.53 | email_opt_in +0.17
+C104426      0.906  sessions_30d +0.56 | days_since_last_order +0.51 | email_opt_in +0.15
+C105385        0.9  sessions_30d +0.53 | days_since_last_order +0.52 | tickets_90d +0.16 
+C101961        0.9  sessions_30d +0.55 | days_since_last_order +0.51 | email_opt_in +0.15
+C109209        0.9  sessions_30d +0.52 | days_since_last_order +0.41 | tickets_90d +0.14 
+C102021        0.9  sessions_30d +0.56 | days_since_last_order +0.51 | email_opt_in +0.15
+C108610        0.9  sessions_30d +0.53 | days_since_last_order +0.42 | tickets_90d +0.14 
+C100010        0.9  sessions_30d +0.57 | days_since_last_order +0.51 | tickets_90d +0.14 
+C102454        0.9  sessions_30d +0.53 | days_since_last_order +0.41 | tickets_90d +0.15 
+C106374        0.9  sessions_30d +0.59 | days_since_last_order +0.52 | email_opt_in +0.15
+
