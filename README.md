@@ -151,6 +151,17 @@ cp terraform.tfvars.example terraform.tfvars
 Open `terraform.tfvars` and set at least `test_project`, `prod_project` and `github_repo` (your copy of the
 repository, as `owner/name`). Git ignores `terraform.tfvars`.
 
+Then ask GitHub which token subject your repository uses:
+
+```bash
+gh api repos/<owner>/<name>/actions/oidc/customization/sub
+```
+
+If the answer has `"use_immutable_subject":true` and a `sub_claim_prefix` such as
+`repo:<owner>@12345678/<name>@87654321`, set `github_subject_prefix` to that prefix in `terraform.tfvars`. Without it
+the binding names the wrong subject and GitHub Actions cannot sign in. Many organisations, including the book's,
+use the immutable subject.
+
 The switches, all of which you can change later and apply again:
 
 | Variable | Default | Turn it on when | What it adds |
@@ -226,26 +237,45 @@ already exist, and `terraform apply` would fail with `Error 409: Already Exists`
 
 ```bash
 cp imports.tf.example imports.tf      # Git ignores imports.tf
-terraform plan                        # "will be imported" for each one; delete the blocks for what you do not have
-terraform apply                       # imports them and creates the rest; nothing is deleted
-rm imports.tf                         # done: they are in the state now
+terraform plan -out tfplan            # "will be imported" for each one; delete the blocks for what you do not have
+terraform apply tfplan                # applies exactly the plan you read: imports, creates the rest, deletes nothing
+rm imports.tf tfplan                  # done: they are in the state now
 ```
+
+Saving the plan with `-out` and applying that file means Terraform does exactly what you read, and nothing that
+changed in between. Before you apply, check the last line says `0 to destroy` and that no resource is marked `-/+`
+(replace). On the book's own projects, after the scripts had made everything, it read
+`Plan: 10 to import, 33 to add, 9 to change, 0 to destroy.`
 
 What adopting changes, which the plan shows: a description and two labels (`layer`, `tutorial`) on each dataset, and
 on the Dataform repository a Terraform-only setting that lets `destroy` remove it with its workspaces. No data is
 touched. Service accounts need no import: `create_ignore_already_exists` adopts an existing one. IAM grants and APIs
-need none either: granting a role someone already has, or turning on an API that is on, changes nothing.
+need none either: granting a role someone already has, or turning on an API that is on, changes nothing. So the plan
+lists the service accounts, the APIs and the grants as `will be created` even when they exist: that is expected, and
+applying them leaves the existing ones as they are.
+
+Every grant in `terraform/` is a `google_*_iam_member`: it adds one member to one role and never removes anyone
+else. Nothing here uses `*_iam_policy` or `*_iam_binding`, which would replace a whole policy.
+
+Run `terraform plan` once more after the apply. It should say `No changes. Your infrastructure matches the
+configuration.`
 
 > **Shared accounts.** If an existing service account with the same ID is used by other work (for example a
-> `dataform-deploy` that another repository's CI also uses), Terraform adopts it, and `terraform destroy` would then
-> delete it. Set `deploy_service_account_id` to a new ID, such as `gift-dataform-deploy`, before you apply.
+> `dataform-deploy` that another repository's CI also uses), Terraform adopts it. Applying is safe: its grants are
+> added next to the other work's, which stay (the book's projects were checked after the apply). But
+> `terraform destroy` would then delete the account, and the other work with it. If you will ever tear down with
+> Terraform, set `deploy_service_account_id` to a new ID, such as `gift-dataform-deploy`, before you apply.
 
 ### Keeping the state in Cloud Storage
 
-By default Terraform keeps its record of what it made (the state) in `terraform/terraform.tfstate` on your laptop.
-That is fine for one person. To keep it safe and shareable, store it in a Cloud Storage bucket: follow the three steps
-in [`backend.tf.example`](terraform/backend.tf.example) (make a bucket with versioning, copy the file to `backend.tf`,
-run `terraform init -migrate-state`). The bucket costs pennies a year.
+By default Terraform keeps its record of what it made (the state) in `terraform/terraform.tfstate` on your laptop
+(and, from the second apply on, the previous version in `terraform.tfstate.backup`). Git ignores both. Keep them: the state is how Terraform knows
+which resources it manages, so without it the next `plan` would try to create everything again (and you would have
+to adopt it all over again with `imports.tf`). Back the file up if the laptop is your only copy.
+
+A local file is fine for one person. For a team, or to keep it safe and shareable, store it in a Cloud Storage
+bucket: follow the three steps in [`backend.tf.example`](terraform/backend.tf.example) (make a bucket with
+versioning, copy the file to `backend.tf`, run `terraform init -migrate-state`). The bucket costs pennies a year.
 
 ### Who may run the set-up
 

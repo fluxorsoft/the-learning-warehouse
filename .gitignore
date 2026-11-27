@@ -13,6 +13,7 @@ dbt/logs/
 *.tfstate
 *.tfstate.*
 *.tfplan
+terraform/tfplan
 terraform.tfvars
 terraform/backend.tf
 terraform/imports.tf

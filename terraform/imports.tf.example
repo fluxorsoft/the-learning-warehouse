@@ -4,9 +4,11 @@
 #   1. Copy this file to imports.tf (Git ignores it: it is about your projects, not the lab).
 #   2. Delete the blocks for anything you do not have. `terraform plan` tells you: an import block for something
 #      that does not exist fails with "Cannot import non-existent remote object".
-#   3. terraform plan     shows "will be imported" for each block, and any setting Terraform would change.
-#   4. terraform apply    imports them (and creates the rest). Nothing is deleted or recreated.
-#   5. Delete imports.tf afterwards: once a resource is in the state, its import block does nothing.
+#   3. terraform plan -out tfplan   shows "will be imported" for each block, and any setting Terraform would
+#                                   change. Check it ends with "0 to destroy" and shows no -/+ (replace).
+#   4. terraform apply tfplan       imports them (and creates the rest). Nothing is deleted or recreated.
+#   5. terraform plan               should now say "No changes".
+#   6. Delete imports.tf and tfplan afterwards: once a resource is in the state, its import block does nothing.
 #
 # Needs Terraform 1.6 or later (an import block's id may then use variables). On 1.5, write the project IDs in.
 #
