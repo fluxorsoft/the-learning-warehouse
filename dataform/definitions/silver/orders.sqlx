@@ -25,7 +25,7 @@ SELECT
   topic,
   `partition` AS kafka_partition,
   `offset` AS kafka_offset
-FROM ${ref("kafka_orders")}
+FROM ${ref("kafka_orderz")}
 ${when(incremental(),
   `WHERE kafka_timestamp > (SELECT TIMESTAMP_SUB(MAX(kafka_timestamp), INTERVAL ${constants.LATE_ARRIVAL_DAYS} DAY) FROM ${self()})`)}
 QUALIFY ROW_NUMBER() OVER (PARTITION BY topic, `partition`, `offset` ORDER BY kafka_timestamp) = 1
