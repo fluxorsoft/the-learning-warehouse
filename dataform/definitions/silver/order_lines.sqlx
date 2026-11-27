@@ -1,6 +1,7 @@
 config {
   type: "table",
   schema: "gift_silver",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["silver"],
   bigquery: { partitionBy: "DATE(event_time)", clusterBy: ["customer_id"] },
   description: "One row per line of a placed order: what was bought, in which category, at what price.",

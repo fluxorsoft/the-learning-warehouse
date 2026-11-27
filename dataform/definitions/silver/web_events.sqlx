@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_silver",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["silver"],
   uniqueKey: ["message_id"],
   bigquery: { partitionBy: "DATE(event_time)", clusterBy: ["customer_id"] },

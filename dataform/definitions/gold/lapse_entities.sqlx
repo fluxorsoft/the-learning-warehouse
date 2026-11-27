@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   bigquery: { partitionBy: "snapshot_date", clusterBy: ["customer_id"] },
   description: "The entity table the models train from: who, as of when, and the label. One row per active customer (an order in the year before) per weekly snapshot whose label window has closed. lapsed = 1 when the customer placed no order in the 90 days from the snapshot. The label looks forward from snapshot_date; the feature tables only look back, so nothing leaks.",

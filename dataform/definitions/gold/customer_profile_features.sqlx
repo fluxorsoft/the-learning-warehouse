@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
   description: "Feature table: who the customer was at each weekly snapshot, read from the silver history (the state valid at that moment, never today's). One row per customer with an open account per feature_timestamp. Each run adds the snapshots it does not have yet; the first run back-fills them all.",

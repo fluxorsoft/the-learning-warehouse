@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
   description: "Feature table: buying behaviour before each weekly snapshot (orders, spend, returns, categories). Only orders before feature_timestamp count, so a training row never sees the future. One row per customer in customer_profile_features per snapshot (zeros when nothing was bought).",

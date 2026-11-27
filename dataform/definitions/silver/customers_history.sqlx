@@ -1,6 +1,7 @@
 config {
   type: "table",
   schema: "gift_silver",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["silver"],
   bigquery: { clusterBy: ["customer_id"] },
   description: "Silver jobs 2 and 3: each customer's history as intervals (type 2). Changes are ordered by when they happened in Cloud SQL, not by arrival, so a late change still lands in its place; a DELETE ends the record. The state at time t is the row with valid_from < t <= valid_to (valid_to null = still current). Rebuilt in full each run (a small table); a large one would rebuild a recent window.",

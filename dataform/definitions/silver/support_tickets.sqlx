@@ -1,6 +1,7 @@
 config {
   type: "table",
   schema: "gift_silver",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["silver"],
   bigquery: { clusterBy: ["customer_id"] },
   description: "One row per support ticket from dlt's loads: when it was opened and, once resolved, when. Each load appends the ticket's latest version; the versions are folded into one row. A feature as of time t counts a ticket as open while opened_at < t and (resolved_at is null or resolved_at >= t).",

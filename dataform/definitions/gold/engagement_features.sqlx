@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
   description: "Feature table: how the customer used the website in the weeks before each snapshot. Customers who are about to stop buying usually visit less first. Only events before feature_timestamp count, looking back at most 90 days.",

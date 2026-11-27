@@ -1,0 +1,35 @@
+invocation 1795779693-66d68f80-b893-43fa-a384-cc875f5c29b8
+  SKIPPED    gift_assertions.gift_gold_customer_profile_features_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_gold_customer_profile_features_assertions_uniqueKey_0
+  SKIPPED    gift_assertions.gift_gold_engagement_features_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_gold_engagement_features_assertions_uniqueKey_0
+  SKIPPED    gift_assertions.gift_gold_lapse_entities_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_gold_lapse_entities_assertions_uniqueKey_0
+  SKIPPED    gift_assertions.gift_gold_order_features_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_gold_order_features_assertions_uniqueKey_0
+  SKIPPED    gift_assertions.gift_gold_support_features_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_gold_support_features_assertions_uniqueKey_0
+  SUCCEEDED  gift_assertions.gift_silver_customer_changes_assertions_rowConditions
+  SUCCEEDED  gift_assertions.gift_silver_customer_changes_assertions_uniqueKey_0
+  SUCCEEDED  gift_assertions.gift_silver_customers_history_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_silver_order_lines_assertions_rowConditions
+  SKIPPED    gift_assertions.gift_silver_order_lines_assertions_uniqueKey_0
+  FAILED     gift_assertions.gift_silver_orders_assertions_rowConditions  Query error: Assertion failed, expected zero rows. at [35:5]
+  SUCCEEDED  gift_assertions.gift_silver_orders_assertions_uniqueKey_0
+  SUCCEEDED  gift_assertions.gift_silver_support_tickets_assertions_rowConditions
+  SUCCEEDED  gift_assertions.gift_silver_support_tickets_assertions_uniqueKey_0
+  SUCCEEDED  gift_assertions.gift_silver_web_events_assertions_rowConditions
+  SUCCEEDED  gift_assertions.gift_silver_web_events_assertions_uniqueKey_0
+  SKIPPED    gift_gold.customer_profile_features
+  SKIPPED    gift_gold.engagement_features
+  SKIPPED    gift_gold.feature_dates
+  SKIPPED    gift_gold.lapse_entities
+  SKIPPED    gift_gold.order_features
+  SKIPPED    gift_gold.support_features
+  SUCCEEDED  gift_silver.customer_changes
+  SUCCEEDED  gift_silver.customers_history
+  SKIPPED    gift_silver.order_lines
+  SUCCEEDED  gift_silver.orders
+  SUCCEEDED  gift_silver.support_tickets
+  SUCCEEDED  gift_silver.web_events
+invocation FAILED (33 actions, 1 failed)

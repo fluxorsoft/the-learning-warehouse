@@ -1,6 +1,7 @@
 config {
   type: "incremental",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
   description: "Feature table: the customer's support contacts before each snapshot. A ticket counts as open at the snapshot if it was opened before it and not resolved by then; a resolution time only counts once it happened.",

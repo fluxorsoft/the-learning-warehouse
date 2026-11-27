@@ -1,6 +1,7 @@
 config {
   type: "view",
   schema: "gift_gold",
+  dependOnDependencyAssertions: true,   // wait for the checks on every input to pass
   tags: ["gold"],
   description: "The weekly snapshot times: every Monday 00:00 UTC from the first snapshot to the last full week with orders. Each feature table holds one row per customer per snapshot, computed only from what happened before it."
 }
