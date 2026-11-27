@@ -51,4 +51,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install ruff==0.17.4
-      - run: ruff check data deploy
+      - run: ruff check data deploy tools

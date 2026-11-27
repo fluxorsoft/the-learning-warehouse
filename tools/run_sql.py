@@ -25,7 +25,8 @@ def statements(sql: str):
         if quote:
             cur.append(ch)
             if ch == "\\" and i + 1 < len(sql):
-                cur.append(sql[i + 1]); i += 1
+                cur.append(sql[i + 1])
+                i += 1
             elif ch == quote:
                 quote = None
         elif sql.startswith("--", i):
@@ -33,9 +34,11 @@ def statements(sql: str):
             i = len(sql) if j < 0 else j
             continue
         elif ch in "'\"`":
-            quote = ch; cur.append(ch)
+            quote = ch
+            cur.append(ch)
         elif ch == ";":
-            out.append("".join(cur)); cur = []
+            out.append("".join(cur))
+            cur = []
         else:
             cur.append(ch)
         i += 1
@@ -49,10 +52,10 @@ def show(rows, schema, limit=40):
                                    f"{v:,.4f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v))
              for v in r.values()] for r in rows[:limit]]
     widths = [max(len(c), *(len(d[i]) for d in data)) if data else len(c) for i, c in enumerate(cols)]
-    print("  ".join(c.ljust(w) for c, w in zip(cols, widths)))
+    print("  ".join(c.ljust(w) for c, w in zip(cols, widths, strict=False)))
     for d in data:
         print("  ".join(v.rjust(w) if v.replace(",", "").replace(".", "").lstrip("-").isdigit() else v.ljust(w)
-                        for v, w in zip(d, widths)))
+                        for v, w in zip(d, widths, strict=False)))
     if len(rows) > limit:
         print(f"... {len(rows) - limit} more rows")
 

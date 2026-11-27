@@ -1,0 +1,47 @@
+# Promotes a lapse-risk candidate from test to prod (Chapter 13 and 17): the gate, the copy, the record.
+# Started by hand (Actions, promote-model, Run workflow) with the candidate and a reason. The job runs in the
+# "production" environment: with required reviewers set on that environment, it WAITS until a named reviewer approves,
+# and GitHub records who approved and when. Required reviewers are free on public repositories; private repositories
+# need GitHub Team or Enterprise.
+name: promote-model
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "The model to promote, project.dataset.model (in test)"
+        required: true
+      reason:
+        description: "Why: what changed, and what the gate showed"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: promote-model
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_PROMOTE_SA }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Gate, copy and record
+        run: >
+          python deploy/promote_model.py
+          --candidate "${{ inputs.candidate }}"
+          --prod-project "${{ secrets.GCP_PROD_PROJECT }}"
+          --test-table "${{ vars.TEST_TABLE }}"
+          --approved-by "${{ github.triggering_actor }} (GitHub run ${{ github.run_id }})"
+          --reason "${{ inputs.reason }}"
