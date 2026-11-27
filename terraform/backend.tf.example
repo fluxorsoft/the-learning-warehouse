@@ -1,0 +1,19 @@
+# Optional: keep the Terraform state in a Cloud Storage bucket instead of this folder, so that it is not lost with
+# your laptop and two people cannot change the same resources at once (the bucket locks the state during a run).
+#
+#   1. Make a bucket once, in the test project, with versioning (so an old state can be recovered):
+#        gcloud storage buckets create gs://my-test-project-tfstate --project my-test-project \
+#          --location europe-west2 --uniform-bucket-level-access --public-access-prevention
+#        gcloud storage buckets update gs://my-test-project-tfstate --versioning
+#   2. Copy this file to backend.tf and put in your bucket's name.
+#   3. Run `terraform init -migrate-state`: Terraform offers to copy the local state into the bucket.
+#
+# The state holds resource names and settings, not passwords or keys, but treat it as private: only you should be
+# able to read the bucket.
+
+terraform {
+  backend "gcs" {
+    bucket = "my-test-project-tfstate"
+    prefix = "the-learning-warehouse"
+  }
+}

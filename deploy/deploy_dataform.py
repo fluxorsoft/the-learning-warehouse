@@ -2,6 +2,7 @@
 
     python deploy/deploy_dataform.py setup --project <project> [--location europe-west2]
     python deploy/deploy_dataform.py deploy --project <project>       # code and schedules only (what CI runs)
+    python deploy/deploy_dataform.py deploy --project <project> --no-schedules   # code only, no schedules
     python deploy/deploy_dataform.py run --project <project>          # run every action now and wait
     python deploy/deploy_dataform.py run --project <project> --full-refresh   # after reloading bronze
     python deploy/deploy_dataform.py status --project <project>       # the repository, schedules and last runs
@@ -17,6 +18,8 @@
     Mondays at 04:00 (tag gold, after the week's snapshot)
 `deploy` does only the last three: push the code, compile it, point the schedules at it. It is what GitHub Actions
 runs (.github/workflows/deploy-dataform.yml) and needs only Dataform Editor and permission to act as dataform-gift.
+`--no-schedules` (setup and deploy) leaves step 6 out: use it when the schedules are off, for example when Terraform
+made the rest (terraform/, enable_dataform_schedules = false). Schedules that already exist are left as they are.
 Uses your gcloud application-default credentials (in GitHub Actions: Workload Identity Federation). `setup` needs
 permission to create service accounts, grant roles and use Dataform in the project.
 """
@@ -83,7 +86,7 @@ def add_binding(api: Api, get_url: str, set_url: str, role: str, member: str, po
     api.call("POST", set_url, json={"policy": policy})
 
 
-def setup(api: Api, bq: bigquery.Client) -> None:
+def setup(api: Api, bq: bigquery.Client, schedules: bool = True) -> None:
     p, sa = api.project, sa_email(api.project)
     # 1. the identity the runs use
     iam = f"https://iam.googleapis.com/v1/projects/{p}/serviceAccounts"
@@ -124,10 +127,10 @@ def setup(api: Api, bq: bigquery.Client) -> None:
     print("repository", REPO, "runs as", sa)
     print("note: a new grant can take a few minutes to reach IAM. If the first run says the Dataform service agent "
           "cannot generate tokens, wait two or three minutes and run again.")
-    deploy_code(api)
+    deploy_code(api, schedules)
 
 
-def deploy_code(api: Api) -> None:
+def deploy_code(api: Api, schedules: bool = True) -> None:
     """Steps 4 to 6 of setup, and all that CI needs: push the code, compile it, point the schedules at it. Needs only
     Dataform Editor and permission to act as the runs' service account (no IAM or dataset rights)."""
     p, sa = api.project, sa_email(api.project)
@@ -159,6 +162,9 @@ def deploy_code(api: Api) -> None:
     api.call("PATCH", f"{rc}?updateMask=releaseCompilationResult", json={**body, "releaseCompilationResult": compiled})
     print("release configuration production:", compiled.rsplit("/", 1)[-1])
     # 6. the schedules
+    if not schedules:
+        print("schedules: left out (--no-schedules)")
+        return
     for name, (cron, tags, what) in SCHEDULES.items():
         wc = f"{api.repo}/workflowConfigs/{name}"
         body = {"releaseConfig": rc.split("dataform.googleapis.com/v1/")[1], "cronSchedule": cron, "timeZone": TZ,
@@ -234,12 +240,14 @@ def main(argv=None, session=None, credentials=None) -> int:
     ap.add_argument("--project", required=True)
     ap.add_argument("--location", default="europe-west2")
     ap.add_argument("--full-refresh", action="store_true", help="run: rebuild incremental tables from scratch")
+    ap.add_argument("--no-schedules", action="store_true", help="setup, deploy: do not create or update the schedules")
     a = ap.parse_args(argv)
     api = Api(a.project, a.location, session)
     if a.command == "setup":
-        setup(api, bigquery.Client(project=a.project, location=a.location, credentials=credentials))
+        setup(api, bigquery.Client(project=a.project, location=a.location, credentials=credentials),
+              not a.no_schedules)
     elif a.command == "deploy":
-        deploy_code(api)
+        deploy_code(api, not a.no_schedules)
     elif a.command == "run":
         return run(api, a.full_refresh)
     else:

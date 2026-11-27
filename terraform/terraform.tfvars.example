@@ -1,0 +1,22 @@
+# Copy this file to terraform.tfvars (which Git ignores) and put in your own project IDs.
+#   cp terraform.tfvars.example terraform.tfvars
+
+test_project = "my-test-project" # where the data, Dataform and training live
+prod_project = "my-prod-project" # where the promoted model and the weekly list live
+region       = "europe-west2"    # both projects use the same location
+
+# Your copy of the repository on GitHub (owner/name). Only its workflows may sign in.
+github_repo = "your-github-name/the-learning-warehouse"
+
+# Leave empty unless `gh api repos/<owner>/<name>/actions/oidc/customization/sub` shows a sub_claim_prefix.
+# github_subject_prefix = "repo:your-github-name@12345678/the-learning-warehouse@87654321"
+
+# Switches. Everything that runs on a timer is off until the book asks you to turn it on.
+enable_github_ci          = true  # Chapter 17: keyless sign-in for the deploy-dataform workflow
+enable_promote_ci         = false # Chapter 17: also the promote-model workflow's identity
+enable_dataform_schedules = false # Chapter 4: silver-hourly and gold-weekly
+enable_weekly_scoring     = false # Chapter 14: after a model is in prod (Chapter 13)
+enable_dbt_datasets       = true  # Chapter 5
+
+# Set to true just before `terraform destroy`, so it may delete datasets that still hold tables.
+delete_tables_on_destroy = false

@@ -8,3 +8,11 @@ dbt/.venv/
 dbt/target/
 dbt/logs/
 .ruff_cache/
+# Terraform: providers, state and your own settings stay on your machine
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+terraform/backend.tf
+terraform/imports.tf

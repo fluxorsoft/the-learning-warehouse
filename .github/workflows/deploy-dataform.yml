@@ -37,6 +37,9 @@ jobs:
       GCP_DEPLOY_SA: ${{ secrets.GCP_DEPLOY_SA }}
       GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
       GCP_LOCATION: ${{ vars.GCP_LOCATION || 'europe-west2' }}
+      # Set the environment variable DATAFORM_SCHEDULES to "off" to deploy the code without creating the schedules
+      # (for example when Terraform manages them and enable_dataform_schedules = false).
+      SCHEDULE_ARGS: ${{ vars.DATAFORM_SCHEDULES == 'off' && '--no-schedules' || '' }}
     steps:
       # A fork or a copy without the one-time setup has no secrets: say so and stop, rather than fail. The project
       # number also appears inside API paths, so it is masked on its own.
@@ -73,7 +76,7 @@ jobs:
 
       - name: Push the code, compile, update the schedules
         if: steps.setup.outputs.ready == 'true'
-        run: python deploy/deploy_dataform.py deploy --project "$GCP_PROJECT" --location "$GCP_LOCATION"
+        run: python deploy/deploy_dataform.py deploy --project "$GCP_PROJECT" --location "$GCP_LOCATION" $SCHEDULE_ARGS
 
       - name: Show the schedules and the last runs
         if: steps.setup.outputs.ready == 'true'

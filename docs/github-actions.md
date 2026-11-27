@@ -55,7 +55,7 @@ GitHub, and nothing can leak and be used later.
 
 ```
 GitHub Actions job ──OIDC token──► Workload Identity pool github-ml-in-sql ──► acts as dataform-deploy ──► Dataform API
-(repo fluxorsoft/ml-in-sql,            provider accepts this repository        Dataform Editor; may act
+(repo <owner>/<repo>,               provider accepts this repository        Dataform Editor; may act
  environment production)            only                                    as dataform-gift
 ```
 
@@ -84,6 +84,10 @@ the GitHub CLI (`gh auth login`) signed in with admin rights on your copy of the
 bash deploy/setup_github_ci.sh <your-project-id> <your-github-owner>/<your-repo> [europe-west2]
 ```
 
+If you set up Google Cloud with Terraform ([terraform/](../terraform), see the main README), the Google Cloud side
+already exists: run the commands that `terraform output -raw github_setup` prints instead. They make only the GitHub
+side.
+
 [deploy/setup_github_ci.sh](../deploy/setup_github_ci.sh) is safe to run again. It creates, in Google Cloud: the
 `dataform-deploy` service account and its two grants, the Workload Identity pool `github-ml-in-sql` and its `github`
 provider, and the binding to the `production` environment; and in GitHub: the `production` environment with three
@@ -95,6 +99,7 @@ secrets and a variable.
 | `GCP_DEPLOY_SA` | Secret | `dataform-deploy@my-project.iam.gserviceaccount.com` | The identity the job acts as |
 | `GCP_WIF_PROVIDER` | Secret | `projects/123456789/locations/global/workloadIdentityPools/github-ml-in-sql/providers/github` | Where the job exchanges its token |
 | `GCP_LOCATION` | Variable | `europe-west2` | The Dataform region |
+| `DATAFORM_SCHEDULES` (optional) | Variable | `off` | Deploy the code without creating or updating the two schedules (`deploy_dataform.py deploy --no-schedules`), for example while Terraform keeps them off |
 
 None of them grants access on its own: Workload Identity Federation checks who the job is, not what it knows. The
 three identifiers are secrets only so that GitHub hides them in the job logs, which anyone can read once the

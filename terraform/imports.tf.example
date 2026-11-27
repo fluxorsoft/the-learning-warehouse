@@ -1,0 +1,109 @@
+# Adopting what the scripts already made (Option B in the README), so Terraform manages it instead of trying to
+# create it again and failing with "Already Exists".
+#
+#   1. Copy this file to imports.tf (Git ignores it: it is about your projects, not the lab).
+#   2. Delete the blocks for anything you do not have. `terraform plan` tells you: an import block for something
+#      that does not exist fails with "Cannot import non-existent remote object".
+#   3. terraform plan     shows "will be imported" for each block, and any setting Terraform would change.
+#   4. terraform apply    imports them (and creates the rest). Nothing is deleted or recreated.
+#   5. Delete imports.tf afterwards: once a resource is in the state, its import block does nothing.
+#
+# Needs Terraform 1.6 or later (an import block's id may then use variables). On 1.5, write the project IDs in.
+#
+# Not listed, because they need no import:
+#   - service accounts: create_ignore_already_exists = true adopts an existing one;
+#   - IAM grants (google_*_iam_member): granting a role someone already has changes nothing;
+#   - APIs (google_project_service): turning on an API that is on changes nothing.
+# Take care with an adopted service account that other work also uses: terraform destroy deletes it. See the README,
+# "Tearing it down".
+
+# --- Test project: datasets (data/load_bronze.py, deploy_dataform.py setup, the labs, dbt) ---
+
+import {
+  to = google_bigquery_dataset.test["gift_bronze"]
+  id = "projects/${var.test_project}/datasets/gift_bronze"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_silver"]
+  id = "projects/${var.test_project}/datasets/gift_silver"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_gold"]
+  id = "projects/${var.test_project}/datasets/gift_gold"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_assertions"]
+  id = "projects/${var.test_project}/datasets/gift_assertions"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_ml"]
+  id = "projects/${var.test_project}/datasets/gift_ml"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_dbt_silver"]
+  id = "projects/${var.test_project}/datasets/gift_dbt_silver"
+}
+
+import {
+  to = google_bigquery_dataset.test["gift_dbt_gold"]
+  id = "projects/${var.test_project}/datasets/gift_dbt_gold"
+}
+
+# Only if a dbt test has stored its failures (dbt build --store-failures):
+# import {
+#   to = google_bigquery_dataset.test["gift_dbt_tests"]
+#   id = "projects/${var.test_project}/datasets/gift_dbt_tests"
+# }
+
+# --- Test project: Dataform (deploy_dataform.py setup) ---
+
+import {
+  to = google_dataform_repository.gift
+  id = "projects/${var.test_project}/locations/${var.region}/repositories/gift-feature-tables"
+}
+
+import {
+  to = google_dataform_repository_release_config.production
+  id = "projects/${var.test_project}/locations/${var.region}/repositories/gift-feature-tables/releaseConfigs/production"
+}
+
+# Only with enable_dataform_schedules = true, and only if the schedules exist (deploy_dataform.py setup or deploy
+# made them):
+# import {
+#   to = google_dataform_repository_workflow_config.schedule["silver-hourly"]
+#   id = "projects/${var.test_project}/locations/${var.region}/repositories/gift-feature-tables/workflowConfigs/silver-hourly"
+# }
+# import {
+#   to = google_dataform_repository_workflow_config.schedule["gold-weekly"]
+#   id = "projects/${var.test_project}/locations/${var.region}/repositories/gift-feature-tables/workflowConfigs/gold-weekly"
+# }
+
+# --- Test project: GitHub sign-in (deploy/setup_github_ci.sh), if you ran it ---
+# import {
+#   to = google_iam_workload_identity_pool.github[0]
+#   id = "projects/${var.test_project}/locations/global/workloadIdentityPools/${var.wif_pool_id}"
+# }
+# import {
+#   to = google_iam_workload_identity_pool_provider.github[0]
+#   id = "projects/${var.test_project}/locations/global/workloadIdentityPools/${var.wif_pool_id}/providers/github"
+# }
+
+# --- Prod project (Chapter 13, deploy/schedule_scoring.py) ---
+
+import {
+  to = google_bigquery_dataset.prod_ml
+  id = "projects/${var.prod_project}/datasets/gift_ml"
+}
+
+# Only with enable_weekly_scoring = true, and only if the scheduled query exists. Its ID is the last part of its
+# name; list them with:
+#   bq ls --transfer_config --transfer_location=europe-west2 --project_id=<prod-project>
+# import {
+#   to = google_bigquery_data_transfer_config.weekly_scoring[0]
+#   id = "projects/${var.prod_project}/locations/${var.region}/transferConfigs/<the-config-id>"
+# }
