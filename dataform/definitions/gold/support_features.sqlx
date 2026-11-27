@@ -1,0 +1,33 @@
+config {
+  type: "incremental",
+  schema: "gift_gold",
+  tags: ["gold"],
+  bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
+  description: "Feature table: the customer's support contacts before each snapshot. A ticket counts as open at the snapshot if it was opened before it and not resolved by then; a resolution time only counts once it happened.",
+  columns: {
+    complaints_90d: "Tickets about late delivery, damaged items or refunds in 90 days",
+    open_tickets: "Tickets open at the snapshot",
+    avg_resolution_hours_90d: "Mean hours to resolve the tickets resolved in the 90 days before the snapshot"
+  },
+  assertions: { uniqueKey: ["customer_id", "feature_timestamp"], nonNull: ["customer_id", "feature_timestamp"] }
+}
+
+WITH customers AS (
+  SELECT customer_id, feature_timestamp FROM ${ref("customer_profile_features")}
+  ${when(incremental(), `WHERE feature_timestamp > (SELECT MAX(feature_timestamp) FROM ${self()})`)}
+)
+SELECT
+  c.customer_id,
+  c.feature_timestamp,
+  COUNTIF(t.opened_at >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY)) AS tickets_90d,
+  COUNTIF(t.opened_at >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY)
+          AND t.ticket_type IN (${constants.COMPLAINTS.map(x => `"${x}"`).join(", ")})) AS complaints_90d,
+  COUNTIF(t.ticket_id IS NOT NULL AND (t.resolved_at IS NULL OR t.resolved_at >= c.feature_timestamp)) AS open_tickets,
+  ROUND(AVG(IF(t.resolved_at < c.feature_timestamp
+               AND t.resolved_at >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY),
+               TIMESTAMP_DIFF(t.resolved_at, t.opened_at, MINUTE) / 60, NULL)), 1) AS avg_resolution_hours_90d,
+  DATE_DIFF(DATE(c.feature_timestamp), DATE(MAX(t.opened_at)), DAY) AS days_since_last_ticket
+FROM customers AS c
+LEFT JOIN ${ref("support_tickets")} AS t
+  ON t.customer_id = c.customer_id AND t.opened_at < c.feature_timestamp
+GROUP BY c.customer_id, c.feature_timestamp

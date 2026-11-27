@@ -1,0 +1,28 @@
+config {
+  type: "table",
+  schema: "gift_silver",
+  tags: ["silver"],
+  bigquery: { clusterBy: ["customer_id"] },
+  description: "Silver jobs 2 and 3: each customer's history as intervals (type 2). Changes are ordered by when they happened in Cloud SQL, not by arrival, so a late change still lands in its place; a DELETE ends the record. The state at time t is the row with valid_from < t <= valid_to (valid_to null = still current). Rebuilt in full each run (a small table); a large one would rebuild a recent window.",
+  columns: {
+    valid_from: "When this state began",
+    valid_to: "When the next change replaced it (null: current)",
+    is_deleted: "True from the moment the account was closed"
+  },
+  assertions: {
+    nonNull: ["customer_id", "valid_from"],
+    rowConditions: ["valid_to IS NULL OR valid_to >= valid_from"]
+  }
+}
+
+SELECT
+  customer_id,
+  country,
+  loyalty_tier,
+  email_opt_in,
+  signup_date,
+  is_deleted,
+  change_type,
+  changed_at AS valid_from,
+  LEAD(changed_at) OVER (PARTITION BY customer_id ORDER BY changed_at, change_id) AS valid_to
+FROM ${ref("customer_changes")}

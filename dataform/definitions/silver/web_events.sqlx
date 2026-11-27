@@ -1,0 +1,23 @@
+config {
+  type: "incremental",
+  schema: "gift_silver",
+  tags: ["silver"],
+  uniqueKey: ["message_id"],
+  bigquery: { partitionBy: "DATE(event_time)", clusterBy: ["customer_id"] },
+  description: "One row per web event, parsed from the Pub/Sub messages. A redelivered message keeps its message ID and is kept once.",
+  columns: { event_time: "When it happened in the browser (not when Pub/Sub published it)" },
+  assertions: { uniqueKey: ["message_id"], nonNull: ["message_id", "customer_id", "event_time"] }
+}
+
+SELECT
+  message_id,
+  JSON_VALUE(data, "$.customer_id") AS customer_id,
+  JSON_VALUE(data, "$.session_id") AS session_id,
+  JSON_VALUE(data, "$.event_type") AS event_type,
+  JSON_VALUE(data, "$.product_category") AS product_category,
+  TIMESTAMP(JSON_VALUE(data, "$.event_time")) AS event_time,
+  publish_time
+FROM ${ref("events_web")}
+${when(incremental(),
+  `WHERE publish_time > (SELECT TIMESTAMP_SUB(MAX(publish_time), INTERVAL ${constants.LATE_ARRIVAL_DAYS} DAY) FROM ${self()})`)}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY message_id ORDER BY publish_time) = 1

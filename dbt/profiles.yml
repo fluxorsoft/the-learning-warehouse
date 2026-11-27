@@ -1,0 +1,25 @@
+# dbt connection to BigQuery. Set DBT_PROJECT to your project; run with --profiles-dir . (or copy to ~/.dbt/).
+#   dev   (default): your Google login, after `gcloud auth application-default login`
+#   token: an access token in DBT_GOOGLE_TOKEN (`gcloud auth print-access-token`), for a machine without the above
+gift_features:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('DBT_PROJECT') }}"
+      dataset: gift_dbt          # only a default; every model names its own dataset
+      location: europe-west2
+      threads: 4
+      job_execution_timeout_seconds: 900
+      priority: interactive
+    token:
+      type: bigquery
+      method: oauth-secrets
+      token: "{{ env_var('DBT_GOOGLE_TOKEN', '') }}"
+      project: "{{ env_var('DBT_PROJECT') }}"
+      dataset: gift_dbt
+      location: europe-west2
+      threads: 4
+      job_execution_timeout_seconds: 900
+      priority: interactive

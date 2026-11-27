@@ -1,0 +1,21 @@
+config {
+  type: "table",
+  schema: "gift_silver",
+  tags: ["silver"],
+  bigquery: { partitionBy: "DATE(event_time)", clusterBy: ["customer_id"] },
+  description: "One row per line of a placed order: what was bought, in which category, at what price.",
+  assertions: { uniqueKey: ["order_id", "line_number"], nonNull: ["order_id", "category"] }
+}
+
+SELECT
+  o.order_id,
+  o.customer_id,
+  o.event_time,
+  line_number,
+  JSON_VALUE(line, "$.sku") AS sku,
+  JSON_VALUE(line, "$.category") AS category,
+  CAST(JSON_VALUE(line, "$.quantity") AS INT64) AS quantity,
+  CAST(JSON_VALUE(line, "$.unit_price_gbp") AS NUMERIC) AS unit_price_gbp
+FROM ${ref("orders")} AS o,
+  UNNEST(JSON_QUERY_ARRAY(o.lines)) AS line WITH OFFSET AS line_number
+WHERE o.event_type = "placed"

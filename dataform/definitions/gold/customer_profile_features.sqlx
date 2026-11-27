@@ -1,0 +1,31 @@
+config {
+  type: "incremental",
+  schema: "gift_gold",
+  tags: ["gold"],
+  bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
+  description: "Feature table: who the customer was at each weekly snapshot, read from the silver history (the state valid at that moment, never today's). One row per customer with an open account per feature_timestamp. Each run adds the snapshots it does not have yet; the first run back-fills them all.",
+  columns: {
+    feature_timestamp: "The snapshot: values are as they were at this time",
+    tenure_days: "Days since signing up",
+    loyalty_tier: "bronze, silver or gold, by spend",
+    email_opt_in: "Receives marketing email"
+  },
+  assertions: { uniqueKey: ["customer_id", "feature_timestamp"], nonNull: ["customer_id", "feature_timestamp"] }
+}
+
+WITH snapshots AS (
+  SELECT feature_timestamp FROM ${ref("feature_dates")}
+  ${when(incremental(), `WHERE feature_timestamp > (SELECT MAX(feature_timestamp) FROM ${self()})`)}
+)
+SELECT
+  h.customer_id,
+  s.feature_timestamp,
+  h.country,
+  h.loyalty_tier,
+  h.email_opt_in,
+  DATE_DIFF(DATE(s.feature_timestamp), h.signup_date, DAY) AS tenure_days
+FROM snapshots AS s
+JOIN ${ref("customers_history")} AS h
+  ON h.valid_from < s.feature_timestamp
+ AND (h.valid_to IS NULL OR h.valid_to >= s.feature_timestamp)
+WHERE NOT h.is_deleted

@@ -1,0 +1,33 @@
+config {
+  type: "incremental",
+  schema: "gift_gold",
+  tags: ["gold"],
+  bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
+  description: "Feature table: how the customer used the website in the weeks before each snapshot. Customers who are about to stop buying usually visit less first. Only events before feature_timestamp count, looking back at most 90 days.",
+  columns: {
+    sessions_7d: "Visits in the 7 days before the snapshot",
+    days_since_last_visit: "Days from the last visit to the snapshot (null: no visit in 90 days)"
+  },
+  assertions: { uniqueKey: ["customer_id", "feature_timestamp"], nonNull: ["customer_id", "feature_timestamp"] }
+}
+
+WITH customers AS (
+  SELECT customer_id, feature_timestamp FROM ${ref("customer_profile_features")}
+  ${when(incremental(), `WHERE feature_timestamp > (SELECT MAX(feature_timestamp) FROM ${self()})`)}
+)
+SELECT
+  c.customer_id,
+  c.feature_timestamp,
+  COUNT(DISTINCT IF(e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 7 DAY), e.session_id, NULL)) AS sessions_7d,
+  COUNT(DISTINCT IF(e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY), e.session_id, NULL)) AS sessions_30d,
+  COUNT(DISTINCT IF(e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY), DATE(e.event_time), NULL)) AS active_days_30d,
+  COUNTIF(e.event_type = "product_view" AND e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY)) AS product_views_30d,
+  COUNTIF(e.event_type = "add_to_cart" AND e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY)) AS add_to_cart_30d,
+  COUNTIF(e.event_type = "search" AND e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY)) AS searches_30d,
+  DATE_DIFF(DATE(c.feature_timestamp), DATE(MAX(e.event_time)), DAY) AS days_since_last_visit
+FROM customers AS c
+LEFT JOIN ${ref("web_events")} AS e
+  ON e.customer_id = c.customer_id
+ AND e.event_time < c.feature_timestamp
+ AND e.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY)
+GROUP BY c.customer_id, c.feature_timestamp

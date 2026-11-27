@@ -1,0 +1,12 @@
+config {
+  type: "view",
+  schema: "gift_gold",
+  tags: ["gold"],
+  description: "The weekly snapshot times: every Monday 00:00 UTC from the first snapshot to the last full week with orders. Each feature table holds one row per customer per snapshot, computed only from what happened before it."
+}
+
+SELECT TIMESTAMP(d) AS feature_timestamp
+FROM UNNEST(GENERATE_DATE_ARRAY(
+  DATE "${dataform.projectConfig.vars.firstSnapshot}",
+  (SELECT DATE_TRUNC(DATE(MAX(event_time)), WEEK(MONDAY)) FROM ${ref("orders")}),
+  INTERVAL 1 WEEK)) AS d

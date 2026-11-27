@@ -1,0 +1,8 @@
+# Dataform settings for the feature-tables tutorial.
+defaultProject: your-gcp-project   # deploy/deploy_dataform.py replaces it with --project when it uploads the code
+defaultLocation: europe-west2
+defaultDataset: gift_silver
+defaultAssertionDataset: gift_assertions
+dataformCoreVersion: 3.0.39
+vars:
+  firstSnapshot: "2025-01-06"   # the first weekly feature snapshot (a Monday)

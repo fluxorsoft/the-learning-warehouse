@@ -1,0 +1,30 @@
+config {
+  type: "incremental",
+  schema: "gift_silver",
+  tags: ["silver"],
+  uniqueKey: ["change_id"],
+  bigquery: { partitionBy: "DATE(changed_at)", clusterBy: ["customer_id"] },
+  description: "Silver job 1: every change to a customer once. Datastream delivers at least once, so a change can land twice; it is kept once by its change ID. Late rows are picked up because each run re-reads the last few days of arrivals.",
+  columns: {
+    change_id: "Datastream's ID of the change (unique)",
+    changed_at: "When the change happened in Cloud SQL (not when it arrived)",
+    is_deleted: "True for a DELETE: the customer closed the account"
+  },
+  assertions: { uniqueKey: ["change_id"], nonNull: ["change_id", "customer_id", "changed_at"] }
+}
+
+SELECT
+  datastream_metadata.uuid AS change_id,
+  customer_id,
+  country,
+  loyalty_tier,
+  email_opt_in,
+  signup_date,
+  TIMESTAMP_MILLIS(datastream_metadata.source_timestamp) AS changed_at,
+  datastream_metadata.change_type AS change_type,
+  datastream_metadata.is_deleted AS is_deleted,
+  ingested_at
+FROM ${ref("cdc_customers")}
+${when(incremental(),
+  `WHERE ingested_at > (SELECT TIMESTAMP_SUB(MAX(ingested_at), INTERVAL ${constants.LATE_ARRIVAL_DAYS} DAY) FROM ${self()})`)}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY datastream_metadata.uuid ORDER BY ingested_at) = 1

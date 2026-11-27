@@ -1,0 +1,10 @@
+data/out/
+__pycache__/
+*.pyc
+.df-credentials.json
+node_modules/
+.venv/
+dbt/.venv/
+dbt/target/
+dbt/logs/
+.ruff_cache/

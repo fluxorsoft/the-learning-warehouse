@@ -1,0 +1,37 @@
+config {
+  type: "incremental",
+  schema: "gift_gold",
+  tags: ["gold"],
+  bigquery: { partitionBy: "snapshot_date", clusterBy: ["customer_id"] },
+  description: "The entity table the models train from: who, as of when, and the label. One row per active customer (an order in the year before) per weekly snapshot whose label window has closed. lapsed = 1 when the customer placed no order in the 90 days from the snapshot. The label looks forward from snapshot_date; the feature tables only look back, so nothing leaks.",
+  columns: {
+    snapshot_date: "The cut-off: features are joined as they were at this date",
+    lapsed: "1 = no order in the 90 days after snapshot_date, 0 = ordered again"
+  },
+  assertions: {
+    uniqueKey: ["customer_id", "snapshot_date"],
+    nonNull: ["customer_id", "snapshot_date", "lapsed"],
+    rowConditions: ["lapsed IN (0, 1)"]
+  }
+}
+
+WITH snapshots AS (
+  SELECT feature_timestamp
+  FROM ${ref("feature_dates")}
+  WHERE feature_timestamp <= TIMESTAMP_SUB((SELECT MAX(event_time) FROM ${ref("orders")}), INTERVAL ${constants.LABEL_DAYS} DAY)
+  ${when(incremental(), `AND DATE(feature_timestamp) > (SELECT MAX(snapshot_date) FROM ${self()})`)}
+)
+SELECT
+  p.customer_id,
+  DATE(p.feature_timestamp) AS snapshot_date,
+  IF(COUNTIF(o.event_time >= p.feature_timestamp
+             AND o.event_time < TIMESTAMP_ADD(p.feature_timestamp, INTERVAL ${constants.LABEL_DAYS} DAY)) = 0, 1, 0) AS lapsed
+FROM ${ref("customer_profile_features")} AS p
+JOIN snapshots AS s USING (feature_timestamp)
+JOIN ${ref("orders")} AS o
+  ON o.customer_id = p.customer_id
+ AND o.event_type = "placed"
+ AND o.event_time >= TIMESTAMP_SUB(p.feature_timestamp, INTERVAL ${constants.ACTIVE_DAYS} DAY)
+ AND o.event_time < TIMESTAMP_ADD(p.feature_timestamp, INTERVAL ${constants.LABEL_DAYS} DAY)
+GROUP BY p.customer_id, p.feature_timestamp
+HAVING COUNTIF(o.event_time < p.feature_timestamp) > 0

@@ -1,0 +1,80 @@
+# Deploys the Dataform project when it changes on main: pushes the code to the Dataform repository, compiles it and
+# points the schedules at the new compilation (python deploy/deploy_dataform.py deploy).
+#
+# Signs in to Google Cloud with Workload Identity Federation: no key is stored in GitHub. The identity can only be
+# used by jobs running in this repository's "production" environment, and can only update Dataform. One-time setup:
+# deploy/setup_github_ci.sh, then docs/github-actions.md.
+#
+# The project ID, the deploy service account and the Workload Identity provider are environment secrets, not because
+# they grant access (they do not) but so that GitHub hides them in the logs, which anyone can read in a public
+# repository.
+name: deploy-dataform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dataform/**"
+      - "deploy/deploy_dataform.py"
+      - ".github/workflows/deploy-dataform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write          # lets the job ask GitHub for the OIDC token that Google Cloud exchanges for access
+
+concurrency:
+  group: deploy-dataform   # one deployment at a time; a newer one waits for the running one
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Dataform
+    runs-on: ubuntu-latest
+    environment: production    # its secrets below; add required reviewers to gate each deployment
+    env:
+      GCP_PROJECT: ${{ secrets.GCP_PROJECT }}
+      GCP_DEPLOY_SA: ${{ secrets.GCP_DEPLOY_SA }}
+      GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
+      GCP_LOCATION: ${{ vars.GCP_LOCATION || 'europe-west2' }}
+    steps:
+      # A fork or a copy without the one-time setup has no secrets: say so and stop, rather than fail. The project
+      # number also appears inside API paths, so it is masked on its own.
+      - name: Check the setup
+        id: setup
+        run: |
+          if [ -z "$GCP_WIF_PROVIDER" ]; then
+            echo "::notice::Not deployed: the production environment has no GCP_WIF_PROVIDER. See docs/github-actions.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            number=$(echo "$GCP_WIF_PROVIDER" | cut -d/ -f2)
+            echo "::add-mask::$number"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      - id: auth
+        if: steps.setup.outputs.ready == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - if: steps.setup.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Push the code, compile, update the schedules
+        if: steps.setup.outputs.ready == 'true'
+        run: python deploy/deploy_dataform.py deploy --project "$GCP_PROJECT" --location "$GCP_LOCATION"
+
+      - name: Show the schedules and the last runs
+        if: steps.setup.outputs.ready == 'true'
+        run: python deploy/deploy_dataform.py status --project "$GCP_PROJECT" --location "$GCP_LOCATION"

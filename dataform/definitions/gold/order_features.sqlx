@@ -1,0 +1,56 @@
+config {
+  type: "incremental",
+  schema: "gift_gold",
+  tags: ["gold"],
+  bigquery: { partitionBy: "DATE(feature_timestamp)", clusterBy: ["customer_id"] },
+  description: "Feature table: buying behaviour before each weekly snapshot (orders, spend, returns, categories). Only orders before feature_timestamp count, so a training row never sees the future. One row per customer in customer_profile_features per snapshot (zeros when nothing was bought).",
+  columns: {
+    days_since_last_order: "Days from the last order to the snapshot (null: never ordered)",
+    return_rate_180d: "Returns divided by orders in the 180 days before the snapshot (null: no orders)",
+    distinct_categories_90d: "How many categories the customer bought from in 90 days"
+  },
+  assertions: { uniqueKey: ["customer_id", "feature_timestamp"], nonNull: ["customer_id", "feature_timestamp"] }
+}
+
+WITH customers AS (
+  SELECT customer_id, feature_timestamp FROM ${ref("customer_profile_features")}
+  ${when(incremental(), `WHERE feature_timestamp > (SELECT MAX(feature_timestamp) FROM ${self()})`)}
+),
+orders AS (
+  SELECT
+    c.customer_id,
+    c.feature_timestamp,
+    COUNTIF(o.event_type = "placed" AND o.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 30 DAY)) AS orders_30d,
+    COUNTIF(o.event_type = "placed" AND o.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY)) AS orders_90d,
+    COUNTIF(o.event_type = "placed") AS orders_lifetime,
+    SUM(IF(o.event_type = "placed" AND o.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY), o.total_gbp, 0)) AS spend_90d_gbp,
+    MAX(IF(o.event_type = "placed", o.event_time, NULL)) AS last_order_at,
+    COUNTIF(o.event_type = "placed" AND o.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 180 DAY)) AS orders_180d,
+    COUNTIF(o.event_type = "returned" AND o.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 180 DAY)) AS returns_180d
+  FROM customers AS c
+  LEFT JOIN ${ref("orders")} AS o
+    ON o.customer_id = c.customer_id AND o.event_time < c.feature_timestamp
+  GROUP BY c.customer_id, c.feature_timestamp
+),
+categories AS (
+  SELECT c.customer_id, c.feature_timestamp, COUNT(DISTINCT l.category) AS distinct_categories_90d
+  FROM customers AS c
+  JOIN ${ref("order_lines")} AS l
+    ON l.customer_id = c.customer_id
+   AND l.event_time < c.feature_timestamp
+   AND l.event_time >= TIMESTAMP_SUB(c.feature_timestamp, INTERVAL 90 DAY)
+  GROUP BY c.customer_id, c.feature_timestamp
+)
+SELECT
+  o.customer_id,
+  o.feature_timestamp,
+  o.orders_30d,
+  o.orders_90d,
+  o.orders_lifetime,
+  ROUND(o.spend_90d_gbp, 2) AS spend_90d_gbp,
+  ROUND(SAFE_DIVIDE(o.spend_90d_gbp, NULLIF(o.orders_90d, 0)), 2) AS avg_order_value_90d_gbp,
+  DATE_DIFF(DATE(o.feature_timestamp), DATE(o.last_order_at), DAY) AS days_since_last_order,
+  ROUND(SAFE_DIVIDE(o.returns_180d, NULLIF(o.orders_180d, 0)), 3) AS return_rate_180d,
+  COALESCE(c.distinct_categories_90d, 0) AS distinct_categories_90d
+FROM orders AS o
+LEFT JOIN categories AS c USING (customer_id, feature_timestamp)
