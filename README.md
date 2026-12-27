@@ -1,7 +1,6 @@
 # The Learning Warehouse: the labs
 
-The hands-on labs for **The Learning Warehouse: MLOps in SQL with BigQuery ML**, the first book in the Governed MLOps
-on Google Cloud series, by Rakesh Gupta.
+The hands-on labs for **The Learning Warehouse: MLOps in SQL with BigQuery ML**, by Rakesh Gupta.
 
 An online gift retailer's data arrives in BigQuery. Dataform (or dbt) turns it into clean history and weekly feature
 tables. BigQuery ML trains models on them in plain SQL. The models are gated, approved by a named person, promoted to

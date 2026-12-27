@@ -1,8 +1,8 @@
 """Builds the README's diagrams (docs/diagrams/*.drawio and *.png) in the book's "Ledger" style.
 
-    SKETCH_DIR=<folder holding the series' sketch.py> python docs/diagrams/make_diagrams.py
+    SKETCH_DIR=<folder holding the book's sketch.py> python docs/diagrams/make_diagrams.py
 
-Needs the draw.io desktop app (for the PNG export) and the Governed MLOps series' diagram builder, sketch.py. To change
+Needs the draw.io desktop app (for the PNG export) and the book's diagram builder, sketch.py. To change
 a diagram by hand instead, open its .drawio file in draw.io.
 """
 from __future__ import annotations
